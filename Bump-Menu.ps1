@@ -232,7 +232,7 @@ while ($true) {
         Push-Location $pd
         if (-not (Test-Path ".git")) { git init -b main }
         git add -A; git commit -m "Initial commit v0.0.1"
-        if (-not (cmd /c "gh repo view $u/$rn >nul 2>&1"; $LASTEXITCODE -eq 0)) { gh repo create "$u/$rn" --public --source=. --remote=origin --push } else { git push -u origin main }
+        if (-not $(cmd /c "gh repo view $u/$rn >nul 2>&1"; $LASTEXITCODE -eq 0)) { gh repo create "$u/$rn" --public --source=. --remote=origin --push } else { git push -u origin main }
         Pop-Location
 
         $vpmPath = $vpmDir
