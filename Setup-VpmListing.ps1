@@ -39,6 +39,16 @@ if ([string]::IsNullOrWhiteSpace($title)) { $title = $defaultTitle }
 $desc = Read-Host "VPM Listing Description [Enter for 'Official VPM package listing for $u.']"
 if ([string]::IsNullOrWhiteSpace($desc)) { $desc = "Official VPM package listing for $u." }
 
+$updatedCfg = [ordered]@{
+    githubUser      = $u
+    listingRepo     = $listingRepo
+    packagesDir     = $pkgDir
+    localVpmDir     = $vpmDir
+    assemblyPrefix  = if ($cfg -and $cfg.assemblyPrefix) { $cfg.assemblyPrefix } else { ($u.Substring(0,1).ToUpper() + $u.Substring(1)) }
+    listingWorkflow = "build-listing.yml"
+}
+[IO.File]::WriteAllText($ConfigPath, ($updatedCfg | ConvertTo-Json -Depth 4), $utf8NoBom)
+
 New-Item -ItemType Directory -Path $vpmDir -Force | Out-Null
 
 $reposList = @()
