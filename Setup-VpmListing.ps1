@@ -125,7 +125,7 @@ $buildLines = @(
     '          key: ${{ runner.os }}-${{ hashFiles(''**/global.json'', ''**/*.csproj'') }}',
     '',
     '      - name: Build Package Version Listing',
-    '        run: ${{env.pathToCi}}/build.cmd BuildMultiPackageListing --root $GITHUB_WORKSPACE/.. --list-publish-directory $GITHUB_WORKSPACE/${{env.listPublishDirectory}}',
+    '        run: ${{env.pathToCi}}/build.cmd BuildMultiPackageListing --root $GITHUB_WORKSPACE --list-publish-directory $GITHUB_WORKSPACE/${{env.listPublishDirectory}}',
     '        env:',
     '          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}',
     '',
