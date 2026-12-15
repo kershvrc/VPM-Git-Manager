@@ -36,7 +36,7 @@ $utf8NoBom = New-Object System.Text.UTF8Encoding $false
 function Get-VpmPackages {
     $list = @()
     $idx = 1
-    Get-ChildItem -LiteralPath $baseDir -Directory | Sort-Object Name | ForEach-Object {
+    if (-not (Test-Path $baseDir)) { return @() }; Get-ChildItem -LiteralPath $baseDir -Directory | Sort-Object Name | ForEach-Object {
         $pkgPath = Join-Path $_.FullName "package.json"
         if (-not (Test-Path $pkgPath)) { return }
         $pkgObj = Get-Content $pkgPath -Raw | ConvertFrom-Json
