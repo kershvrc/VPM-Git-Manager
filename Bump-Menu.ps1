@@ -256,8 +256,15 @@ while ($true) {
                 git commit -m $msg
                 git push origin main
 
-                # If source.json wasn't modified, manually trigger build-listing.yml so README/photo changes deploy
-                if (-not ($changes -match 'source\.json')) {
+                $hasPackages = $false
+                if (Test-Path "source.json") {
+                    $srcData = Get-Content "source.json" -Raw | ConvertFrom-Json
+                    if ($srcData.githubRepos -and $srcData.githubRepos.Count -gt 0) { $hasPackages = $true }
+                }
+
+                if (-not $hasPackages) {
+                    Write-Host "No packages in source.json yet; pushed changes without triggering listing build." -ForegroundColor Yellow
+                } elseif (-not ($changes -match 'source\.json')) {
                     Rebuild-VpmListing
                 } else {
                     Start-Sleep -Seconds 5
