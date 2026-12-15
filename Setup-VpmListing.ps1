@@ -66,10 +66,7 @@ $sourceObj = [ordered]@{
     name        = $title
     id          = "com.$($u.ToLower()).vpm-listing"
     url         = $pagesUrl
-    author      = [ordered]@{
-        name = $u
-        url  = "https://" + $ghHost + "/" + $u
-    }
+    author      = $u
     description = $desc
     infoLink    = [ordered]@{
         url  = "https://" + $ghHost + "/" + $u + "/" + $listingRepo
@@ -144,7 +141,7 @@ $buildLines = @(
     '          echo "has_repos=$HAS_REPOS" >> "$GITHUB_OUTPUT"',
     '          if [ "$CODE" != "200" ] || [ "$HAS_REPOS" != "true" ]; then',
     '            mkdir -p "$GITHUB_WORKSPACE/${{env.listPublishDirectory}}"',
-    '            printf ''{"name":"VPM Listing","id":"com.vpm.listing","url":"%s","author":{"name":"VPM Creator"},"packages":{}}\n'' "$URL" > "$GITHUB_WORKSPACE/${{env.listPublishDirectory}}/index.json"',
+    '            printf ''{"name":"VPM Listing","id":"com.vpm.listing","url":"%s","author":"VPM Creator","packages":{}}\n'' "$URL" > "$GITHUB_WORKSPACE/${{env.listPublishDirectory}}/index.json"',
     '            printf ''<!doctype html><html><body style="font-family:sans-serif;max-width:640px;margin:4rem auto;padding:1rem"><h1>VPM Package Listing</h1><p>Repository initialized. Add a package via Bump-Menu.ps1 to populate this catalog.</p></body></html>\n'' > "$GITHUB_WORKSPACE/${{env.listPublishDirectory}}/index.html"',
     '          fi',
     '',
