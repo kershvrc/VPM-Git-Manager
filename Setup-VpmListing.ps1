@@ -160,7 +160,11 @@ $buildLines = @(
     '        with:',
     '          enablement: true',
     '',
-    '      - name: Upload artifact',
+    '      - name: Ensure Website folder exists
+        shell: bash
+        run: mkdir -p "$GITHUB_WORKSPACE/${{env.listPublishDirectory}}"
+
+      - name: Upload artifact',
     '        uses: actions/upload-pages-artifact@v4',
     '        with:',
     '          path: ${{env.listPublishDirectory}}',
