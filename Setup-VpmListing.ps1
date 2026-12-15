@@ -149,17 +149,19 @@ try {
     git add -A
     git commit -m "Initial VPM listing setup"
 
+    git remote remove origin 2>$null
     if (-not (gh repo view "$u/$listingRepo" 2>$null)) {
         Write-Host "Creating GitHub repository $u/$listingRepo..." -ForegroundColor Cyan
         gh repo create "$u/$listingRepo" --public --description $desc --source=. --remote=origin --push
     } else {
-        git push -u origin main
+        git remote add origin "https://github.com"; git push -u origin main
     }
 
     Write-Host "Enabling GitHub Pages..." -ForegroundColor Cyan
     gh api -X POST "repos/$u/$listingRepo/pages" -f build_type="workflow" 2>$null | Out-Null
 
     Write-Host "Triggering initial VPM listing build..." -ForegroundColor Cyan
+    Start-Sleep -Seconds 3
     gh workflow run "build-listing.yml" --repo "$u/$listingRepo"
     Start-Sleep -Seconds 5
     $runId = gh run list --repo "$u/$listingRepo" --workflow="build-listing.yml" --limit 1 --json databaseId --jq '.[0].databaseId'
