@@ -17,17 +17,17 @@ $u = Read-Host "GitHub Username [Enter for '$detUser']"
 if ([string]::IsNullOrWhiteSpace($u)) { $u = $detUser }
 $u = $u.Trim()
 
-$defaultRepo = if ($cfg -and $cfg.listingRepo) { $cfg.listingRepo } else { "$u-vpm-listing" }
+$defaultRepo = "testvpm"
 $listingRepo = Read-Host "New VPM Listing GitHub Repo Name [Enter for '$defaultRepo']"
 if ([string]::IsNullOrWhiteSpace($listingRepo)) { $listingRepo = $defaultRepo }
 $listingRepo = $listingRepo.Trim()
 
-$defaultVpmDir = if ($cfg -and $cfg.localVpmDir) { $cfg.localVpmDir } else { Join-Path (Split-Path $scriptDir -Parent) "VPM" }
+$defaultVpmDir = "C:\~dev\VRCHAT DEV\testvpm"
 $vpmDir = Read-Host "Local Folder Path for VPM Listing Repo [Enter for '$defaultVpmDir']"
 if ([string]::IsNullOrWhiteSpace($vpmDir)) { $vpmDir = $defaultVpmDir }
 $vpmDir = $vpmDir.Trim()
 
-$defaultPkgDir = if ($cfg -and $cfg.packagesDir) { $cfg.packagesDir } else { Split-Path $scriptDir -Parent }
+$defaultPkgDir = "C:\~dev\VRCHAT DEV\testvpm"
 $pkgDir = Read-Host "Local VPM Packages Folder to Scan for Repos [Enter for '$defaultPkgDir']"
 if ([string]::IsNullOrWhiteSpace($pkgDir)) { $pkgDir = $defaultPkgDir }
 $pkgDir = $pkgDir.Trim()
@@ -42,7 +42,7 @@ if ([string]::IsNullOrWhiteSpace($desc)) { $desc = "Official VPM package listing
 $updatedCfg = [ordered]@{
     githubUser      = $u
     listingRepo     = $listingRepo
-    packagesDir     = $pkgDir
+    packagesDir = if ($cfg -and $cfg.packagesDir) { $cfg.packagesDir } else { $pkgDir }
     localVpmDir     = $vpmDir
     assemblyPrefix  = if ($cfg -and $cfg.assemblyPrefix) { $cfg.assemblyPrefix } else { ($u.Substring(0,1).ToUpper() + $u.Substring(1)) }
     listingWorkflow = "build-listing.yml"
@@ -150,7 +150,7 @@ $buildLines = @(
     'EOF',
     '            cat << ''EOF'' > "$GITHUB_WORKSPACE/${{env.listPublishDirectory}}/index.html"',
     '<!doctype html><html><body style="font-family:sans-serif;max-width:640px;margin:4rem auto;padding:1rem"><h1>VPM Package Listing</h1><p>Repository initialized. Add a package via Bump-Menu.ps1 to populate this catalog.</p></body></html>',
-    'EOF'
+    'EOF',
     '          fi',
     '',
     '      - name: Build Package Version Listing',
@@ -195,8 +195,7 @@ try {
     Start-Sleep -Seconds 5
 
     Write-Host "Triggering initial VPM listing build..." -ForegroundColor Cyan
-    Start-Sleep -Seconds 3
-    gh workflow run "build-listing.yml" --repo "$u/$listingRepo"
+    Write-Host "Waiting for push-triggered build workflow..." -ForegroundColor Cyan
     Start-Sleep -Seconds 5
     $runId = gh run list --repo "$u/$listingRepo" --workflow="build-listing.yml" --limit 1 --json databaseId --jq '.[0].databaseId'
     if ($runId) {
@@ -212,7 +211,7 @@ finally {
 $updatedCfg = [ordered]@{
     githubUser      = $u
     listingRepo     = $listingRepo
-    packagesDir     = $pkgDir
+    packagesDir = if ($cfg -and $cfg.packagesDir) { $cfg.packagesDir } else { $pkgDir }
     localVpmDir     = $vpmDir
     assemblyPrefix  = if ($cfg -and $cfg.assemblyPrefix) { $cfg.assemblyPrefix } else { ($u.Substring(0,1).ToUpper() + $u.Substring(1)) }
     listingWorkflow = "build-listing.yml"
