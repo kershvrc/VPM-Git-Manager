@@ -117,6 +117,7 @@ while ($true) {
     Write-Host "  [B]   Switch or create branch on a package"
     Write-Host "  [N]   New Package (scaffold asmdefs, U# asset, repo, and add to VPM)"
     Write-Host "  [V]   Setup / Create a new VPM listing repo (Setup-VpmListing.ps1)"
+    Write-Host "  [U]   Update & push VPM listing repo (README, banner photo, source.json)"
     Write-Host "  [R]   Rebuild VPM listing site only"
     Write-Host "  [Q]   Quit`n"
 
@@ -222,6 +223,52 @@ while ($true) {
             }
         } else {
             Write-Host "Setup-VpmListing.ps1 not found in $scriptDir" -ForegroundColor Red
+        }
+        continue
+    }
+    if ($choice -match '^[Uu]$') {
+        $targetVpm = $vpmDir
+        if ([string]::IsNullOrWhiteSpace($targetVpm) -or -not (Test-Path $targetVpm)) {
+            $targetVpm = (Read-Host "`nEnter path to your local VPM listing repo (e.g. C:\VPM)").Trim('"').Trim()
+            if ([string]::IsNullOrWhiteSpace($targetVpm) -or -not (Test-Path $targetVpm)) {
+                Write-Host "Invalid folder path." -ForegroundColor Red
+                continue
+            }
+            $vpmDir = $targetVpm
+            $cfg.localVpmDir = $vpmDir
+            [IO.File]::WriteAllText($configPath, ($cfg | ConvertTo-Json -Depth 4), $utf8NoBom)
+            Write-Host "Saved VPM repo path to $configPath" -ForegroundColor Green
+        }
+
+        Push-Location $targetVpm
+        try {
+            $changes = git status -s
+            if (-not $changes) {
+                Write-Host "`nNo uncommitted changes in $targetVpm. Triggering listing rebuild..." -ForegroundColor Yellow
+                Rebuild-VpmListing
+            } else {
+                Write-Host "`nChanges in ${targetVpm}:" -ForegroundColor Cyan
+                $changes | ForEach-Object { Write-Host "  $_" }
+                $msg = Read-Host "`nCommit message [Enter for 'docs: update VPM listing assets']"
+                if ([string]::IsNullOrWhiteSpace($msg)) { $msg = "docs: update VPM listing assets" }
+
+                git add -A
+                git commit -m $msg
+                git push origin main
+
+                # If source.json wasn't modified, manually trigger build-listing.yml so README/photo changes deploy
+                if (-not ($changes -match 'source\.json')) {
+                    Rebuild-VpmListing
+                } else {
+                    Start-Sleep -Seconds 5
+                    $runId = gh run list --repo "$u/$listingRepo" --workflow=$listingWorkflow --limit 1 --json databaseId --jq '.[0].databaseId'
+                    if ($runId) { gh run watch $runId --repo "$u/$listingRepo" }
+                }
+            }
+            Write-Host "`nVPM listing repository updated and deployed!" -ForegroundColor Green
+        }
+        finally {
+            Pop-Location
         }
         continue
     }
