@@ -66,7 +66,10 @@ $sourceObj = [ordered]@{
     name        = $title
     id          = "com.$($u.ToLower()).vpm-listing"
     url         = $pagesUrl
-    author      = $u
+    author      = [ordered]@{
+        name = $u
+        url  = "https://" + $ghHost + "/" + $u
+    }
     description = $desc
     infoLink    = [ordered]@{
         url  = "https://" + $ghHost + "/" + $u + "/" + $listingRepo
