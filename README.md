@@ -1,14 +1,20 @@
-# VPM & Git Manager (`Bump-Menu.ps1`)
+# VPM & Git Manager (`Bump-Menu.ps1` & `Setup-VpmListing.ps1`)
 
-An interactive PowerShell CLI tool for managing multi-repository **VRChat Creator Companion (VCC) / ALCOM** packages, Unity Assembly Definitions (`.asmdef`), UdonSharp assemblies, and automated GitHub Releases.
+An interactive PowerShell CLI suite for managing multi-repository **VRChat Creator Companion (VCC) / ALCOM** packages, Unity Assembly Definitions (`.asmdef`), UdonSharp assemblies, GitHub Pages VPM listings, and automated GitHub Releases.
+
+## Included Tools
+
+1. **`Bump-Menu.ps1`** — Interactive CLI dashboard for daily package version bumping, diff inspection, fuzzy patch application, branch management, and scaffolding new packages.
+2. **`Setup-VpmListing.ps1`** — Automated VPM listing repository generator that creates `source.json`, configures GitHub Actions with `.NET 6.0` and a two-stage GitHub Pages bootstrap (`index.json` + landing page), enables GitHub Pages, and links the repo to your local config.
 
 ## Features
 
-- **Zero-Edit First-Run Setup:** Auto-detects your GitHub username via `gh` CLI and saves your local paths and preferences to a gitignored `vpm-manager.config.json`.
-- **Single & Batch Releases (`[1-N]`, `[A]`, `[M]`):** Auto-increments SemVer patch or `-testing.X` versions, updates `package.json` (version and release asset URL), pushes releases, watches GitHub Actions, and rebuilds your VPM listing site.
+- **Zero-Edit First-Run Setup:** Auto-detects your GitHub username via `gh` CLI and stores your local paths and preferences in a gitignored `vpm-manager.config.json`.
+- **Single & Batch Releases (`[1-N]`, `[A]`, `[M]`):** Auto-increments SemVer patch or `-testing.X` versions, updates `package.json` (`version` and release asset `url`), pushes releases, watches GitHub Actions, and rebuilds your VPM listing site.
 - **Diff Viewer & Notepad Patch Applier (`[D]`, `[G]`):** Inspect uncommitted `git diff` output or paste unified diffs via Notepad with blank-line-tolerant fuzzy matching.
 - **Branch Management & Promotion (`[B]`, `[P]`):** Switch or create branches, or promote `testing` -> `main` with automatic prerelease suffix stripping.
 - **One-Click Package Scaffolder (`[N]`):** Scaffolds a new package folder with `package.json`, Runtime & Editor `.asmdef` files, `UdonSharpAssemblyDefinition` (`.asset`), GitHub Actions release workflow, public GitHub repository, and `source.json` registration.
+- **Automated VPM Listing Setup & Updates (`[V]`, `[U]`):** Create a brand-new VPM listing site from scratch (`Setup-VpmListing.ps1`) or push `README.md`, banner photo, and `source.json` updates (`[U]`).
 
 ## Prerequisites
 
@@ -22,11 +28,11 @@ An interactive PowerShell CLI tool for managing multi-repository **VRChat Creato
 ## Quick Start
 
 1. Clone or download this repository anywhere on your PC.
-2. Run the script in PowerShell:
+2. Run the main menu in PowerShell:
    ```powershell
    .\Bump-Menu.ps1
    ```
-3. Complete the one-time setup prompts to generate your local `vpm-manager.config.json`.
+3. Complete the one-time setup prompts to generate your local `vpm-manager.config.json` (or press `V` inside the menu to create a new VPM listing repository first).
 
 ## Menu Commands
 
@@ -40,8 +46,9 @@ An interactive PowerShell CLI tool for managing multi-repository **VRChat Creato
 | `P` | Merge `testing` -> `main` and publish a clean stable release |
 | `B` | Switch to or create a Git branch on a package |
 | `N` | Scaffold a brand-new VPM/UdonSharp package, GitHub repo, and listing entry |
-| V | Launch `Setup-VpmListing.ps1` to create & configure a new VPM listing repository |
-| R | Manually trigger a rebuild of your VPM listing site |
+| `V` | Launch `Setup-VpmListing.ps1` to create & bootstrap a new VPM listing repository |
+| `U` | Commit & push local VPM listing repo changes (`README.md`, photos, `source.json`) |
+| `R` | Manually trigger a rebuild of your VPM listing site |
 | `Q` | Quit |
 
 ## License

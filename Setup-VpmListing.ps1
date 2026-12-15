@@ -17,17 +17,17 @@ $u = Read-Host "GitHub Username [Enter for '$detUser']"
 if ([string]::IsNullOrWhiteSpace($u)) { $u = $detUser }
 $u = $u.Trim()
 
-$defaultRepo = "testvpm"
+$defaultRepo = if ($cfg -and $cfg.listingRepo) { $cfg.listingRepo } else { "$u-vpm-listing" }
 $listingRepo = Read-Host "New VPM Listing GitHub Repo Name [Enter for '$defaultRepo']"
 if ([string]::IsNullOrWhiteSpace($listingRepo)) { $listingRepo = $defaultRepo }
 $listingRepo = $listingRepo.Trim()
 
-$defaultVpmDir = "C:\~dev\VRCHAT DEV\testvpm"
+$defaultVpmDir = if ($cfg -and $cfg.localVpmDir) { $cfg.localVpmDir } else { Join-Path (Split-Path $scriptDir -Parent) "VPM" }
 $vpmDir = Read-Host "Local Folder Path for VPM Listing Repo [Enter for '$defaultVpmDir']"
 if ([string]::IsNullOrWhiteSpace($vpmDir)) { $vpmDir = $defaultVpmDir }
 $vpmDir = $vpmDir.Trim()
 
-$defaultPkgDir = "C:\~dev\VRCHAT DEV\testvpm"
+$defaultPkgDir = if ($cfg -and $cfg.packagesDir) { $cfg.packagesDir } else { Split-Path $scriptDir -Parent }
 $pkgDir = Read-Host "Local VPM Packages Folder to Scan for Repos [Enter for '$defaultPkgDir']"
 if ([string]::IsNullOrWhiteSpace($pkgDir)) { $pkgDir = $defaultPkgDir }
 $pkgDir = $pkgDir.Trim()
