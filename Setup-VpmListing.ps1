@@ -76,9 +76,8 @@ $sourceObj = [ordered]@{
         text = "View on GitHub"
     }
     githubRepos = $reposList
-    packages    = @()
 }
-$sourceJson = ($sourceObj | ConvertTo-Json -Depth 6) -replace '"packages":\s*null', '"packages": []'
+$sourceJson = ($sourceObj | ConvertTo-Json -Depth 6)
 [IO.File]::WriteAllText((Join-Path $vpmDir "source.json"), $sourceJson + "`n", $utf8NoBom)
 
 $wfDir = Join-Path $vpmDir ".github\workflows"
@@ -151,7 +150,7 @@ $buildLines = @(
     '',
     '      - name: Build Package Version Listing',
     '        if: steps.check_pages.outputs.code == ''200'' && steps.check_pages.outputs.has_repos == ''true''',
-    '        run: cp source.json ${{env.pathToCi}}/source.json && ${{env.pathToCi}}/build.cmd BuildMultiPackageListing --root ${{env.pathToCi}} --list-publish-directory $GITHUB_WORKSPACE/${{env.listPublishDirectory}}',
+    '        run: ${{env.pathToCi}}/build.cmd BuildMultiPackageListing --root ${{env.pathToCi}} --list-publish-directory $GITHUB_WORKSPACE/${{env.listPublishDirectory}}
     '        env:',
     '          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}',
     '',
