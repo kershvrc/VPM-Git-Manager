@@ -75,11 +75,53 @@ function Get-SuggestedVersion($currentVer, $branch) {
 }
 
 function Rebuild-VpmListing {
+    if ([string]::IsNullOrWhiteSpace($listingRepo)) { return }
+
+    $pushedSource = $false
+    if (-not [string]::IsNullOrWhiteSpace($vpmDir) -and (Test-Path (Join-Path $vpmDir "source.json"))) {
+        $sourcePath = Join-Path $vpmDir "source.json"
+        $srcObj = Get-Content $sourcePath -Raw | ConvertFrom-Json
+        $currentRepos = @($srcObj.githubRepos)
+        $added = @()
+
+        if (Test-Path $baseDir) {
+            Get-ChildItem -LiteralPath $baseDir -Directory | Sort-Object Name | ForEach-Object {
+                if (Test-Path (Join-Path $_.FullName "package.json")) {
+                    $rName = $_.Name -replace ' ', '-'
+                    $entry = "$u/$rName"
+                    if ($currentRepos -notcontains $entry) {
+                        $currentRepos += $entry
+                        $added += $entry
+                    }
+                }
+            }
+        }
+
+        if ($added.Count -gt 0) {
+            Write-Host "`nSyncing $($added.Count) local package repo(s) into source.json:" -ForegroundColor Cyan
+            $added | ForEach-Object { Write-Host "  + $_" -ForegroundColor Green }
+            $srcObj.githubRepos = $currentRepos | Sort-Object -Unique
+            $jsonOut = ($srcObj | ConvertTo-Json -Depth 6) -replace '"packages":\s*null', '"packages": []'
+            [IO.File]::WriteAllText($sourcePath, $jsonOut + "`n", $utf8NoBom)
+
+            Push-Location $vpmDir
+            try {
+                git add source.json
+                git commit -m "chore: sync $($added.Count) package repo(s) to source.json"
+                git push origin main
+                $pushedSource = $true
+            }
+            finally { Pop-Location }
+        }
+    }
+
     Write-Host "`nRebuilding $listingRepo VPM listing..." -ForegroundColor Cyan
-    gh workflow run "build-listing.yml" --repo "$u/$listingRepo"
-    Start-Sleep -Seconds 5
-    $listRunId = gh run list --repo "$u/$listingRepo" --workflow="build-listing.yml" --limit 1 --json databaseId --jq '.[0].databaseId'
-    if ($listRunId) { gh run watch $listRunId --repo "$u/$listingRepo" }
+    if (-not $pushedSource) {
+        gh workflow run $listingWorkflow --repo "$u/$listingRepo"
+    }
+    Start-Sleep -Seconds 6
+    $id = gh run list --repo "$u/$listingRepo" --workflow=$listingWorkflow --limit 1 --json databaseId --jq '.[0].databaseId'
+    if ($id) { gh run watch $id --repo "$u/$listingRepo" }
 }
 
 function Publish-Package($sel, $targetBranch, $newVer, $commitMsg) {
