@@ -192,7 +192,7 @@ try {
 
     Write-Host "Triggering initial VPM listing build..." -ForegroundColor Cyan
     Write-Host "Waiting for push-triggered build workflow..." -ForegroundColor Cyan
-    Start-Sleep -Seconds 5
+    Start-Sleep -Seconds 10
     $runId = gh run list --repo "$u/$listingRepo" --workflow="build-listing.yml" --limit 1 --json databaseId --jq '.[0].databaseId'
     if ($runId) {
         gh run watch $runId --repo "$u/$listingRepo"
