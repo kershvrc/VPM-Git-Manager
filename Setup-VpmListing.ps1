@@ -176,7 +176,7 @@ try {
         Write-Host "Creating GitHub repository $u/$listingRepo..." -ForegroundColor Cyan
         gh repo create "$u/$listingRepo" --public --description $desc --source=. --remote=origin --push
     } else {
-        git remote add origin "https://github.com"; git push -u origin main
+        git remote add origin "https://github.com"; git push -f -u origin main
     }
 
         
