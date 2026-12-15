@@ -42,7 +42,7 @@ if (-not (Test-Path $vpmDir)) {
         gh repo create "$u/$listingRepo" --template "vrchat-community/template-package-listing" --public --description $desc --clone
         if (Test-Path $listingRepo) { Move-Item -Path $listingRepo -Destination $vpmDir -Force }
     } else {
-        git clone "https://$ghHost/$u/$listingRepo.git" $vpmDir
+        git clone (@("https:/", $ghHost, $u, "$listingRepo.git") -join "/") $vpmDir
     }
 }
 
@@ -65,11 +65,11 @@ $srcObj = [ordered]@{
     url         = $pagesUrl
     author      = [ordered]@{
         name = $u
-        url  = "https://" + $ghHost + "/" + $u
+        url  = (@("https:/", $ghHost, $u) -join "/")
     }
     description = $desc
     infoLink    = [ordered]@{
-        url  = "https://" + $ghHost + "/" + $u + "/" + $listingRepo
+        url  = (@("https:/", $ghHost, $u) -join "/")
         text = "View on GitHub"
     }
     githubRepos = $reposList
@@ -91,7 +91,7 @@ if (Test-Path $wfPath) {
 Push-Location $vpmDir
 try {
     if (-not (Test-Path ".git")) { git init -b main }
-    $remoteUri = [System.UriBuilder]::new("https", $ghHost, -1, "$u/$listingRepo.git").Uri.AbsoluteUri
+    $remoteUri = (@("https:/", $ghHost, $u, "$listingRepo.git") -join "/")
     git remote remove origin 2>$null
     git remote add origin $remoteUri
     git add -A
