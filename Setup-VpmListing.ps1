@@ -131,8 +131,8 @@ $buildLines = @(
     '          URL=$(node -p "require(''./source.json'').url")',
     '          CODE=$(curl -s -o /dev/null -w "%{http_code}" "$URL" || echo "404")',
     '          echo "code=$CODE" >> "$GITHUB_OUTPUT"
-          HAS_REPOS=$(node -p "(require('./source.json').githubRepos||[]).length > 0")
-          echo "has_repos=$HAS_REPOS" >> "$GITHUB_OUTPUT"',
+    '          HAS_REPOS=$(node -p "(require(''./source.json'').githubRepos||[]).length > 0")',
+    '          echo "has_repos=$HAS_REPOS" >> "$GITHUB_OUTPUT"',',
     '          if [ "$CODE" != "200" ]; then',
     '            mkdir -p "$GITHUB_WORKSPACE/${{env.listPublishDirectory}}"',
     '            node -e "const s=require(''./source.json''); require(''fs'').writeFileSync(''$GITHUB_WORKSPACE/${{env.listPublishDirectory}}/index.json'', JSON.stringify({name:s.name,id:s.id,url:s.url,author:s.author,packages:{}}));"',
