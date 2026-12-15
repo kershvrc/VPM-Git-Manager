@@ -135,7 +135,12 @@ $buildLines = @(
     '          echo "has_repos=$HAS_REPOS" >> "$GITHUB_OUTPUT"',
     '          if [ "$CODE" != "200" ] || [ "$HAS_REPOS" != "true" ]; then',
     '            mkdir -p "$GITHUB_WORKSPACE/${{env.listPublishDirectory}}"',
-    '            node -e "const s=require(''./source.json''),fs=require(''fs''),d=''$GITHUB_WORKSPACE/${{env.listPublishDirectory}}'';fs.writeFileSync(d+''/index.json'',JSON.stringify({name:s.name,id:s.id,url:s.url,author:s.author,packages:{}}));fs.writeFileSync(d+''/index.html'',`<!doctype html><html><body style=\"font-family:sans-serif;max-width:640px;margin:4rem auto;padding:1rem\"><h1>${s.name}</h1><p>${s.description||''''}</p><p><a href=\"vcc://vpm/addRepo?url=${encodeURIComponent(s.url)}\">Add to VCC / ALCOM</a></p><p><code>${s.url}</code></p></body></html>`);"',
+    '            cat << ''EOF'' > "$GITHUB_WORKSPACE/${{env.listPublishDirectory}}/index.json"',
+    '{"name":"VPM Listing","id":"com.vpm.listing","url":"$URL","author":{"name":"VPM Creator"},"packages":{}}',
+    'EOF',
+    '            cat << ''EOF'' > "$GITHUB_WORKSPACE/${{env.listPublishDirectory}}/index.html"',
+    '<!doctype html><html><body style="font-family:sans-serif;max-width:640px;margin:4rem auto;padding:1rem"><h1>VPM Package Listing</h1><p>Repository initialized. Add a package via Bump-Menu.ps1 to populate this catalog.</p></body></html>',
+    'EOF'
     '          fi',
     '',
     '      - name: Build Package Version Listing',
