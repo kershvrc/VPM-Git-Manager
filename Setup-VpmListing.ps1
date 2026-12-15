@@ -150,7 +150,7 @@ $buildLines = @(
     '',
     '      - name: Build Package Version Listing',
     '        if: steps.check_pages.outputs.code == ''200'' && steps.check_pages.outputs.has_repos == ''true''',
-    '        run: ${{env.pathToCi}}/build.cmd BuildMultiPackageListing --root ${{env.pathToCi}} --list-publish-directory $GITHUB_WORKSPACE/${{env.listPublishDirectory}}
+    '        run: mkdir -p "$GITHUB_WORKSPACE/${{env.listPublishDirectory}}" && ${{env.pathToCi}}/build.cmd BuildMultiPackageListing --root ${{env.pathToCi}} --list-publish-directory $GITHUB_WORKSPACE/${{env.listPublishDirectory}}
     '        env:',
     '          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}',
     '',
