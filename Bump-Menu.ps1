@@ -244,8 +244,7 @@ while ($true) {
         try {
             $changes = git status -s
             if (-not $changes) {
-                Write-Host "`nNo uncommitted changes in $targetVpm. Triggering listing rebuild..." -ForegroundColor Yellow
-                Rebuild-VpmListing
+                Write-Host "`nNo uncommitted changes in $targetVpm." -ForegroundColor Yellow
             } else {
                 Write-Host "`nChanges in ${targetVpm}:" -ForegroundColor Cyan
                 $changes | ForEach-Object { Write-Host "  $_" }
@@ -255,24 +254,12 @@ while ($true) {
                 git add -A
                 git commit -m $msg
                 git push origin main
-
-                $hasPackages = $false
-                if (Test-Path "source.json") {
-                    $srcData = Get-Content "source.json" -Raw | ConvertFrom-Json
-                    if ($srcData.githubRepos -and $srcData.githubRepos.Count -gt 0) { $hasPackages = $true }
-                }
-
-                if (-not $hasPackages) {
-                    Write-Host "No packages in source.json yet; pushed changes without triggering listing build." -ForegroundColor Yellow
-                } elseif (-not ($changes -match 'source\.json')) {
-                    Rebuild-VpmListing
-                } else {
-                    Start-Sleep -Seconds 5
-                    $runId = gh run list --repo "$u/$listingRepo" --workflow=$listingWorkflow --limit 1 --json databaseId --jq '.[0].databaseId'
-                    if ($runId) { gh run watch $runId --repo "$u/$listingRepo" }
-                }
+                Write-Host "`nPushed changes to VPM listing repo!" -ForegroundColor Green
             }
-            Write-Host "`nVPM listing repository updated and deployed!" -ForegroundColor Green
+
+            if ((Read-Host "Trigger VPM listing website rebuild now? [y/N]") -match '^[Yy]$') {
+                Rebuild-VpmListing
+            }
         }
         finally {
             Pop-Location
