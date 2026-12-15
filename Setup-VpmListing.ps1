@@ -37,7 +37,7 @@ if ([string]::IsNullOrWhiteSpace($desc)) { $desc = "Official VPM package listing
 
 # 1. Create repo directly from VRChat's official template (or clone if it already exists)
 if (-not (Test-Path $vpmDir)) {
-    if (-not (gh repo view "$u/$listingRepo" 2>$null)) {
+    if (-not (cmd /c "gh repo view $u/$listingRepo >nul 2>&1"; $LASTEXITCODE -eq 0)) {
         Write-Host "Creating $u/$listingRepo from VRChat's official template..." -ForegroundColor Cyan
         gh repo create "$u/$listingRepo" --template "vrchat-community/template-package-listing" --public --description $desc --clone
         if (Test-Path $listingRepo) { Move-Item -Path $listingRepo -Destination $vpmDir -Force }
