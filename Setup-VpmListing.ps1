@@ -90,9 +90,13 @@ if (Test-Path $wfPath) {
 # 5. Commit, push, and enable GitHub Pages
 Push-Location $vpmDir
 try {
+    if (-not (Test-Path ".git")) { git init -b main }
+    $remoteUri = [System.UriBuilder]::new("https", $ghHost, -1, "$u/$listingRepo.git").Uri.AbsoluteUri
+    git remote remove origin 2>$null
+    git remote add origin $remoteUri
     git add -A
     git commit -m "Configure VPM listing for $u"
-    git push origin main
+    git push -f -u origin main
     gh api -X POST "repos/$u/$listingRepo/pages" -f build_type="workflow" 2>$null | Out-Null
 }
 finally { Pop-Location }
