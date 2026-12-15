@@ -157,16 +157,7 @@ try {
         git remote add origin "https://github.com"; git push -u origin main
     }
 
-        # Seed gh-pages with initial index.json so BuildRepoListing's first fetch succeeds
-    $seedJson = '{"name":"' + $title + '","id":"com.' + $u.ToLower() + '.vpm-listing","url":"' + $pagesUrl + '","author":{"name":"' + $u + '"},"packages":{}}'
-    git checkout --orphan gh-pages 2>$null
-    git rm -rf . 2>$null | Out-Null
-    [IO.File]::WriteAllText((Join-Path $vpmDir "index.json"), $seedJson, $utf8NoBom)
-    git add index.json
-    git commit -m "chore: bootstrap index.json for GitHub Pages"
-    git push -f -u origin gh-pages
-    git checkout main
-
+        
     Write-Host "Enabling GitHub Pages..." -ForegroundColor Cyan
     gh api -X POST "repos/$u/$listingRepo/pages" -f build_type="workflow" 2>$null | Out-Null
     Start-Sleep -Seconds 5
