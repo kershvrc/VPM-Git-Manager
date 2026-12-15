@@ -116,6 +116,7 @@ while ($true) {
     Write-Host "  [G]   Apply a clipboard git diff & release a new version"
     Write-Host "  [B]   Switch or create branch on a package"
     Write-Host "  [N]   New Package (scaffold asmdefs, U# asset, repo, and add to VPM)"
+    Write-Host "  [V]   Setup / Create a new VPM listing repo (Setup-VpmListing.ps1)"
     Write-Host "  [R]   Rebuild VPM listing site only"
     Write-Host "  [Q]   Quit`n"
 
@@ -205,6 +206,23 @@ while ($true) {
         Start-Sleep -Seconds 15
         Rebuild-VpmListing
         Write-Host "`nCreated and published $pn v0.0.1!" -ForegroundColor Green
+        continue
+    }
+    if ($choice -match '^[Vv]$') {
+        $setupTool = Join-Path $scriptDir "Setup-VpmListing.ps1"
+        if (Test-Path $setupTool) {
+            & $setupTool -ConfigPath $configPath
+            if (Test-Path $configPath) {
+                $cfg = Get-Content $configPath -Raw | ConvertFrom-Json
+                $u = $cfg.githubUser
+                $listingRepo = $cfg.listingRepo
+                $baseDir = $cfg.packagesDir
+                $vpmDir = $cfg.localVpmDir
+                $asmPrefix = $cfg.assemblyPrefix
+            }
+        } else {
+            Write-Host "Setup-VpmListing.ps1 not found in $scriptDir" -ForegroundColor Red
+        }
         continue
     }
     if ($choice -match '^[Rr]$') { Rebuild-VpmListing; continue }

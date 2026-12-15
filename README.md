@@ -40,7 +40,8 @@ An interactive PowerShell CLI tool for managing multi-repository **VRChat Creato
 | `P` | Merge `testing` -> `main` and publish a clean stable release |
 | `B` | Switch to or create a Git branch on a package |
 | `N` | Scaffold a brand-new VPM/UdonSharp package, GitHub repo, and listing entry |
-| `R` | Manually trigger a rebuild of your VPM listing site |
+| V | Launch `Setup-VpmListing.ps1` to create & configure a new VPM listing repository |
+| R | Manually trigger a rebuild of your VPM listing site |
 | `Q` | Quit |
 
 ## License
