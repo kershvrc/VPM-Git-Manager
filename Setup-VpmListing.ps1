@@ -125,7 +125,7 @@ $buildLines = @(
     '          key: ${{ runner.os }}-${{ hashFiles(''**/global.json'', ''**/*.csproj'') }}',
     '',
     '      - name: Build Package Version Listing',
-    '        run: ${{env.pathToCi}}/build.cmd BuildMultiPackageListing --root ${{env.pathToCi}} --list-publish-directory $GITHUB_WORKSPACE/${{env.listPublishDirectory}}',
+    '        run: ${{env.pathToCi}}/build.cmd BuildMultiPackageListing --root $GITHUB_WORKSPACE --list-publish-directory $GITHUB_WORKSPACE/${{env.listPublishDirectory}}',
     '        env:',
     '          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}',
     '',
@@ -163,7 +163,11 @@ try {
     gh workflow run "build-listing.yml" --repo "$u/$listingRepo"
     Start-Sleep -Seconds 5
     $runId = gh run list --repo "$u/$listingRepo" --workflow="build-listing.yml" --limit 1 --json databaseId --jq '.[0].databaseId'
-    if ($runId) { gh run watch $runId --repo "$u/$listingRepo" }
+    if ($runId) {
+        gh run watch $runId --repo "$u/$listingRepo"
+        if ($LASTEXITCODE -ne 0) { Write-Host "
+Listing build failed! Check logs with: gh run view $runId --repo $u/$listingRepo --log-failed" -ForegroundColor Red; Read-Host "Press Enter"; return }
+    }
 }
 finally {
     Pop-Location
