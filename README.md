@@ -34,6 +34,19 @@ An interactive PowerShell CLI suite for managing multi-repository **VRChat Creat
    ```
 3. Complete the one-time setup prompts to generate your local `vpm-manager.config.json` (or press `V` inside the menu to create a new VPM listing repository first).
 
+## From Zero to Full VPM Catalog (End-to-End Walkthrough)
+
+When you first create an empty VPM listing repository with `[V]`, GitHub Pages deploys a lightweight bootstrap landing page (`index.html` + `index.json`). As soon as you publish your first package, VRChat's `BuildMultiPackageListing` action automatically upgrades it to the full interactive VPM catalog website (complete with **Add to VCC / ALCOM** buttons, package cards, version dropdowns, and README tabs):
+
+1. **Create Your VPM Listing Site (`[V]`):**
+   Run `.\Bump-Menu.ps1` and press **`V`** (`Setup-VpmListing.ps1`). Follow the prompts to create your listing repository—it configures GitHub Actions, bootstraps `index.json` + `index.html`, and saves the listing path to `vpm-manager.config.json`.
+2. **Create & Publish Your First Package (`[N]`):**
+   In `.\Bump-Menu.ps1`, press **`N`** (`New Package`). Enter your package details to scaffold `package.json`, Runtime & Editor `.asmdef` files, `<Name>.asset` (for UdonSharp), and `.github/workflows/vpm-release.yml`. It automatically creates the GitHub repo, builds the `v0.0.1` `.zip` release, registers the repo in `source.json`, and triggers a listing rebuild.
+3. **Automatic Upgrade to the Full VPM Web UI:**
+   Because `source.json` now contains a published package repository, `build-listing.yml` runs VRChat's `BuildMultiPackageListing` and replaces the bootstrap placeholder with the full VPM catalog page.
+4. **Customize Your Banner & Listing Info (`[U]`):**
+   *(Optional)* Add `"bannerUrl": "https://..."` or edit the description/author details inside `source.json` (or update your listing's `README.md` and images), then press **`U`** in `Bump-Menu.ps1` to commit, push, and deploy your updates.
+
 ## Menu Commands
 
 | Key | Action |
